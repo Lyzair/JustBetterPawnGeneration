@@ -18,6 +18,11 @@ public static class PawnBioAndNameGenerator_GetBackstoryCategoryFiltersFor
 
         foreach (var backstoryCategoryFilter in __result)
         {
+            if (backstoryCategoryFilter.categories == null)
+            {
+                continue;
+            }
+
             for (var j = 0; j < backstoryCategoryFilter.categories.Count; j++)
             {
                 if (backstoryCategoryFilter.categories[j] == "OutlanderCivil" ||
