@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
@@ -16,18 +17,39 @@ public class HARPatch : Mod
         harmonyInstance.PatchAll(Assembly.GetExecutingAssembly());
     }
 
-    [HarmonyPatch(typeof(BackstoryDef), "ResolveReferences")]
+    // BackstoryDef does not declare its own ResolveReferences() - it only inherits
+    // Def.ResolveReferences(). The attribute-based [HarmonyPatch(Type, string)] target
+    // resolution uses AccessTools.DeclaredMethod (declared-only, no base-class search),
+    // so it returns null and the whole HARPatch mod fails to load at startup
+    // (TargetInvocationException -> HarmonyException: "Undefined target method").
+    // Use TargetMethod() with AccessTools.Method (which does climb the inheritance
+    // chain) to resolve to Def.ResolveReferences() instead. Since that base method is
+    // shared by every Def subtype that doesn't override it further, the Prefix must
+    // accept the real runtime type (Def) and explicitly filter to BackstoryDef so it
+    // no-ops for everything else instead of throwing an InvalidCastException.
+    [HarmonyPatch]
     public static class ResolveReferencesPatch
     {
-        public static void Prefix(ref BackstoryDef __instance)
+        [HarmonyTargetMethod]
+        public static MethodBase TargetMethod()
         {
-            if (!__instance.forcedTraits.Any())
+            return AccessTools.Method(typeof(BackstoryDef), "ResolveReferences");
+        }
+
+        public static void Prefix(Def __instance)
+        {
+            if (__instance is not BackstoryDef backstoryDef)
+            {
+                return;
+            }
+
+            if (!backstoryDef.forcedTraits.Any())
             {
                 return;
             }
 
             var resultingTraits = new List<BackstoryTrait>();
-            foreach (var traitEntry in __instance.forcedTraits)
+            foreach (var traitEntry in backstoryDef.forcedTraits)
             {
                 if (traitEntry == null)
                 {
@@ -38,7 +60,7 @@ public class HARPatch : Mod
                 if (traitDef == null)
                 {
                     Log.Message(
-                        $"JBPG: Removing {traitEntry.def.defName} for backstory {__instance.defName} since it does not exist");
+                        $"JBPG: Removing {traitEntry.def.defName} for backstory {backstoryDef.defName} since it does not exist");
                     continue;
                 }
 
@@ -61,7 +83,7 @@ public class HARPatch : Mod
                             traitEntry.degree = i;
                             resultingTraits.Add(traitEntry);
                             Log.Message(
-                                $"JBPG: Lowering {traitDef.defName} degree to {traitEntry.degree} for backstory {__instance.defName}");
+                                $"JBPG: Lowering {traitDef.defName} degree to {traitEntry.degree} for backstory {backstoryDef.defName}");
                             break;
                         }
                     }
@@ -80,7 +102,7 @@ public class HARPatch : Mod
                             traitEntry.degree = i;
                             resultingTraits.Add(traitEntry);
                             Log.Message(
-                                $"JBPG: Raising {traitDef.defName} degree to {traitEntry.degree} for backstory {__instance.defName}");
+                                $"JBPG: Raising {traitDef.defName} degree to {traitEntry.degree} for backstory {backstoryDef.defName}");
                             break;
                         }
                     }
@@ -89,10 +111,10 @@ public class HARPatch : Mod
                 if (!traitDef.degreeDatas.Any(d => d.degree == traitEntry.degree))
                 {
                     Log.Message(
-                        $"JBPG: Removing {traitDef.defName} degree {traitEntry.degree} for backstory {__instance.defName} since it does not exist");
+                        $"JBPG: Removing {traitDef.defName} degree {traitEntry.degree} for backstory {backstoryDef.defName} since it does not exist");
                 }
 
-                __instance.forcedTraits = resultingTraits;
+                backstoryDef.forcedTraits = resultingTraits;
             }
         }
     }
