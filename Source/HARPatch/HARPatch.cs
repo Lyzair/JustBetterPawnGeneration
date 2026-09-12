@@ -43,7 +43,7 @@ public class HARPatch : Mod
                 return;
             }
 
-            if (!backstoryDef.forcedTraits.Any())
+            if (backstoryDef.forcedTraits.NullOrEmpty())
             {
                 return;
             }
