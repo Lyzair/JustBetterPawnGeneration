@@ -3,4 +3,27 @@
     <BuildType Name="Release" />
   </Configurations>
   <Project Path="NoMoreRandomSkills/NoMoreRandomSkills.csproj" />
+  <Folder Name="/.github/">
+    <File Path="../.github/copilot-instructions.md" />
+  </Folder>
+  <Folder Name="/XML/1.7/Defs/TraitDefs/">
+    <File Path="../1.7/Defs/TraitDefs/Traits_Extra.xml" />
+  </Folder>
+  <Folder Name="/XML/1.7/Defs/">
+    <File Path="../1.7/Defs/Backstories_REBAdult_Basic.xml" />
+    <File Path="../1.7/Defs/Backstories_REBChild_Basic.xml" />
+  </Folder>
+  <Folder Name="/XML/1.7/Patches/">
+    <File Path="../1.7/Patches/Backstories.xml" />
+    <File Path="../1.7/Patches/OverhauledTraits.xml" />
+    <File Path="../1.7/Patches/OverhauledTraits2.xml" />
+    <File Path="../1.7/Patches/OverhauledTraits3.xml" />
+    <File Path="../1.7/Patches/PawnKinds_Player.xml" />
+  </Folder>
+  <Folder Name="/XML/About/">
+    <File Path="../About/about.xml" />
+  </Folder>
+  <Folder Name="/XML/Languages/English/Keyed/">
+    <File Path="../Languages/English/Keyed/LanguageData.xml" />
+  </Folder>
 </Solution>

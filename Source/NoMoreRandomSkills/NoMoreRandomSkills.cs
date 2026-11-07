@@ -3,7 +3,7 @@
 namespace NoMoreRandomSkills;
 
 [StaticConstructorOnStartup]
-internal class NoMoreRandomSkills
+internal static class NoMoreRandomSkills
 {
     static NoMoreRandomSkills()
     {
